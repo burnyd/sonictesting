@@ -1,0 +1,47 @@
+{
+    "DEVICE_METADATA": {
+        "localhost": {
+            "hwsku": "Force10-S6000",
+            "platform": "x86_64-kvm_x86_64-r0",
+            "mac": "22:d1:c1:e3:4b:4c",
+            "hostname": "sonic02",
+            "type": "LeafRouter",
+            "bgp_asn": "2"
+        }
+    },
+    "PORT": {
+        "Ethernet0": {
+            "lanes": "25,26,27,28",
+            "alias": "eth1",
+            "index": "0",
+            "speed": "40000",
+            "admin_status": "up",
+            "mtu": "9100"
+        }
+    },
+    "INTERFACE": {
+        "Ethernet0": {},
+        "Ethernet0|10.0.1.2/24": {}
+    },
+    "LOOPBACK_INTERFACE": {
+        "Loopback0": {},
+        "Loopback0|2.2.2.2/32": {}
+    },
+    "BGP_NEIGHBOR": {
+        "10.0.1.1": {
+            "asn": "1",
+            "local_addr": "10.0.1.2",
+            "name": "sonic01",
+            "rrclient": "0",
+            "nhopself": "0",
+            "keepalive": "60",
+            "holdtime": "180"
+        }
+    },
+    "FLEX_COUNTER_TABLE": {
+        "ACL": {
+            "FLEX_COUNTER_STATUS": "disable",
+            "POLL_INTERVAL": "10000"
+        }
+    }
+}

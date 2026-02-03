@@ -1,0 +1,26 @@
+---
+- name: Deploy SONiC config JSONs to nodes
+  hosts: sonic_nodes
+  gather_facts: false
+  become: true
+  vars:
+    config_dir: "../{{ playbook_dir }}/cfgs"
+  tasks:
+    - name: Copy matching config JSON to /tmp
+      ansible.builtin.copy:
+        src: "{{ config_dir }}/{{ inventory_hostname }}-config_db.json"
+        dest: /tmp/config_db.json
+        backup: yes
+        mode: '0644'
+
+    - name: Merge config into SONiC CONFIG_DB
+      ansible.builtin.shell: |
+        sonic-cfggen -j /tmp/config_db.json --write-to-db
+      args:
+        executable: /bin/bash
+        removes: /tmp/config_db.json
+
+    - name: Save config (optional)
+      ansible.builtin.shell: config save -y
+      register: save_result
+      changed_when: "'saved' in save_result.stdout"

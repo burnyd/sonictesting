@@ -1,0 +1,39 @@
+---
+- name: FULL OVERWRITE SONiC config JSONs (w/ retries)
+  hosts: sonic_nodes
+  gather_facts: false
+  become: true
+  vars:
+    config_dir: "{{ playbook_dir }}/../cfgs"
+  tasks:
+    - name: Wait for SwSS ready (5 min max)
+      ansible.builtin.shell: |
+        until docker exec swss redis-cli ping | grep PONG; do
+          echo "SwSS not ready, retrying..."
+          sleep 20
+        done
+      register: wait_swss
+      retries: 15  
+      delay: 20
+      until: wait_swss.rc == 0
+
+    - name: Copy matching config JSON to /etc/sonic
+      ansible.builtin.copy:
+        src: "{{ config_dir }}/{{ inventory_hostname }}-config_db.json"
+        dest: /etc/sonic/config_db.json
+        backup: yes
+        mode: '0644'
+      retries: 3
+      delay: 10
+
+    - name: FULL REPLACE running config with new JSON
+      ansible.builtin.shell: config reload -y /etc/sonic/config_db.json
+      register: reload_result
+      retries: 3
+      delay: 20
+      until: reload_result.rc == 0
+
+    - name: Verify reload success
+      ansible.builtin.shell: show runningconfiguration | head -10
+      register: running_config
+      changed_when: false

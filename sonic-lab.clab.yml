@@ -1,0 +1,11 @@
+name: sonic-lab
+topology:
+  nodes:
+    sonic01:
+      kind: sonic-vm
+      image: vrnetlab/sonic_sonic-vs:20251125
+    sonic02:
+      kind: sonic-vm
+      image: vrnetlab/sonic_sonic-vs:20251125
+  links:
+    - endpoints: ["sonic01:eth1", "sonic02:eth1"]

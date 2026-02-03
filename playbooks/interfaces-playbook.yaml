@@ -1,0 +1,29 @@
+---
+- name: Configure SONiC interface IPs
+  hosts: sonic_nodes
+  gather_facts: false
+  tasks:
+    - name: Configure sonic01 IP (10.0.12.1/24)
+      shell: sudo config interface ip add Ethernet0 10.0.12.1/24 && sudo config save -y
+      when: inventory_hostname == 'sonic01'
+
+    - name: Configure sonic02 IP (10.0.12.2/24)
+      shell: sudo config interface ip add Ethernet0 10.0.12.2/24 && sudo config save -y
+      when: inventory_hostname == 'sonic02'
+
+    - name: Configure sonic01 loopback IP (1.1.1.1/32)
+      shell: sudo config interface ip add Loopback0 1.1.1.1/32 && sudo config save -y
+      when: inventory_hostname == 'sonic01'
+
+    - name: Configure sonic02 loopback IP (2.2.2.2/32)
+      shell: sudo config interface ip add Loopback0 2.2.2.2/32 && sudo config save -y
+      when: inventory_hostname == 'sonic02'
+
+
+    - name: Verify IP configuration
+      shell: show ip interfaces
+      register: ip_output
+
+    - name: Show interface status
+      debug:
+        msg: "{{ ip_output.stdout_lines }}"
